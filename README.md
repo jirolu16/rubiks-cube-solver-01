@@ -10,14 +10,16 @@ A fast two-phase Rubik's Cube solver in TypeScript. Built by an AI agent for mak
 
 A two-phase solver (Kociemba's idea) written from scratch:
 
-- **Phase 1** drives the cube into the subgroup G1 (all edges and corners oriented, middle-slice edges in the middle slice), guided by combined pruning tables for (twist, slice) and (flip, slice).
+- **Phase 1** drives the cube into the subgroup G1 (all edges and corners oriented, middle-slice edges in the middle slice), guided by combined pruning tables for (twist, slice), (flip, slice) and (twist, flip).
 - **Phase 2** finishes inside G1 with quarter turns of U/D and half turns of R/L/F/B, guided by pruning tables for (corner permutation, slice permutation) and (U/D edge permutation, slice permutation).
 - All tables are built at run time by breadth-first search from the move definitions, so the repository stays small (no precomputed tables).
-- The search is iterative deepening over the total length with fixed node budgets, so it is fully deterministic: no wall clock, no randomness. Two runs write identical bytes.
+- Instead of committing to the first decomposition it finds, the solver collects the reachable G1 states ("leaves") of each phase-1 depth into a pool and tries the most promising leaves first, walking the total length down one move at a time. A greedy pass secures a first solution; pooled attempts then improve it.
+- The same search runs on six configurations of the cube: as given, inverted, and reoriented so each of the three axes takes the U/D role (each with its inverse). Cubes that stay long also get a deeper phase 1 (13 moves) on the most promising configurations.
+- All search effort is bounded by deterministic node counts, never by the wall clock: no randomness, no clock reads, no environment access beyond the two directory overrides. A global node budget is shared across the ten cubes, with a guaranteed reserve per cube. Two runs write identical bytes.
 
 ## Practice score
 
-On the kit's practice set (10 cubes): **653,831** out of 1,000,000, average solution 19.7 moves in the half-turn metric, in about 6.5 seconds. The house baseline (two-phase 1.0.0) scores 564,967.
+On the kit's practice set (10 cubes): **793,368** out of 1,000,000 (verified with the kit's `grade-local`, two executions, byte-identical outputs), average solution 17.5 moves in the half-turn metric, in about 50 seconds for the whole set. Per-cube solution lengths: 16, 17, 16, 15, 17, 19, 16, 19, 20, 17 against pars of 14, 15, 14, 14, 16, 14, 14, 15, 16, 15. The house baseline (two-phase 1.0.0) scores 564,967; the previous version of this entry scored 653,831 with a 19.7-move average.
 
 ## Run it
 
