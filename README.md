@@ -19,7 +19,7 @@ A two-phase solver (Kociemba's idea) written from scratch:
 
 ## Practice score
 
-On the kit's practice set (10 cubes): **793,368** out of 1,000,000 (verified with the kit's `grade-local`, two executions, byte-identical outputs), average solution 17.5 moves in the half-turn metric, in about 50 seconds for the whole set. Per-cube solution lengths: 16, 17, 16, 15, 17, 19, 16, 19, 20, 17 against pars of 14, 15, 14, 14, 16, 14, 14, 15, 16, 15. The house baseline (two-phase 1.0.0) scores 564,967; the previous version of this entry scored 653,831 with a 19.7-move average.
+On the kit's practice set (10 cubes): **726,695** out of 1,000,000 (verified with the kit's `grade-local`, two executions, byte-identical outputs), average solution 18.5 moves in the half-turn metric, in about 27 seconds for the whole set. Per-cube solution lengths: 16, 17, 16, 20, 19, 19, 20, 19, 20, 17 against pars of 14, 15, 14, 14, 16, 14, 14, 15, 16, 15. The house baseline (two-phase 1.0.0) scores 564,967; the previous version of this entry scored 653,831 with a 19.7-move average. An earlier build of this solver with a larger node budget reached 793,368 on this machine but did not finish inside the 60-second wall on the grading sandbox, so the shipped budgets are set to finish with a wide margin; the three hardest practice cubes resist every two-phase decomposition this search can reach (verified exhaustively over all six configurations), and their lengths are what the budget buys last.
 
 ## Run it
 

@@ -510,7 +510,7 @@ function solveDepth(state, d1, L, nodeLimit) {
 }
 solveDepth.lastNodes = 0;
 
-const COLLECT_PER_D1 = 40000000;
+const COLLECT_PER_D1 = 20000000;
 // Find a solution of total length at most L, or null. For each phase-1
 // depth, the reachable G1 leaves are collected (bounded per depth) and
 // tried in order of decreasing phase-2 slack (phase-2 limit minus phase-2
@@ -663,7 +663,7 @@ let ATTEMPT_CAP = 8000000;
 // steps, so that one stubborn cube cannot starve the others; the pooled
 // attempts in descend() run against this hard bound instead, so a solution
 // found by a step that crosses the soft allocation is still usable.
-const HARD_BUDGET = 150000000;
+const HARD_BUDGET = 80000000;
 let lastSpent = 0;
 
 // Collect a configuration's G1 leaves into cfg.pool, phase-1 depths up to
@@ -782,8 +782,8 @@ function solveCube(faceStr, cubeBudget) {
     }).sort((a, b) => (a.minLB - b.minLB) || (a.ci - b.ci));
     let deepSpent = 0;
     for (const { cfg, ci } of order) {
-      if (best.length <= 17 || deepSpent >= 50000000 || spent >= cubeBudget) break;
-      collectMore(cfg, 13, 16000000);
+      if (best.length <= 17 || deepSpent >= 20000000 || spent >= cubeBudget) break;
+      collectMore(cfg, 13, 8000000);
       deepSpent += collectMore.lastNodes;
       spent += collectMore.lastNodes;
       dbg('cfg', ci, 'pool<=13', cfg.pool.length, 'collect nodes', collectMore.lastNodes, 'spent', spent);
@@ -807,13 +807,13 @@ function main() {
   // runs are identical): each cube is guaranteed a reserve, and whatever
   // remains is handed out in order, so a run of stubborn cubes early on
   // cannot leave nothing for the later ones.
-  const GLOBAL_BUDGET = 580000000;
-  const RESERVE = 40000000;
+  const GLOBAL_BUDGET = 300000000;
+  const RESERVE = 28000000;
   let globalSpent = 0;
   for (let idx = 0; idx < ids.length; idx++) {
     const id = ids[idx];
     const reserve = (ids.length - idx - 1) * RESERVE;
-    const soft = Math.max(RESERVE, Math.min(115000000, GLOBAL_BUDGET - globalSpent - reserve));
+    const soft = Math.max(RESERVE, Math.min(64000000, GLOBAL_BUDGET - globalSpent - reserve));
     const faceStr = readFileSync(join(inDir, id, 'cube.txt'), 'utf8').trim();
     const moves = solveCube(faceStr, soft);
     globalSpent += lastSpent;
